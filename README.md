@@ -105,21 +105,19 @@ The [MIT License](LICENSE) covers the source code and documentation. It does not
 
 ### Characters and comics
 
-The girl in the yellow tracksuit is my original character. I made her and the comics with the help of AI.
+The characters in these comics are my own original work. I made them and the comics with the help of AI.
 
 You may:
 
 - share the comics unchanged when you share or write about Touch2Aim
-- make fan art of her and share it for free
+- make fan art of the characters and share it for free
 
 Please do not:
 
-- sell the comics or pictures of her, or use them in ads or products
-- say that you created her or the comics
+- sell the comics or pictures of the characters, or use them in ads or products
+- say that you created the characters or the comics
 - suggest that I made or support your work
-- use her in sexual or hateful content
-
-You may use the boy in the green hoodie as you like.
+- use the characters in sexual or hateful content
 
 ### Games and trademarks
 

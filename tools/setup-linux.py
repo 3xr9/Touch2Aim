@@ -1,7 +1,7 @@
 """Install the pinned dependencies and build local GOG or Steam HOD runtimes. No downloads."""
 from pathlib import Path
 import argparse, hashlib, subprocess, sys, zipfile
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"common"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src/common"))
 from checks import DEPENDENCIES
 from layout import COMMON, LOCAL, GAMES
 

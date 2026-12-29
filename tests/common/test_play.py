@@ -9,7 +9,7 @@ import play
 
 
 def session(game):
-    source = (play.tests.parent / "games" / game / "Touch2Aim.cs").read_text(encoding="utf-8")
+    source = (play.tests.parent / "src/games" / game / "Touch2Aim.cs").read_text(encoding="utf-8")
     version = re.search(r'BepInPlugin\(.*?"([\d.]+)"\)', source)[1]
     return f"Loading [Touch2Aim {version}]\nInput ready, player 1 only\nTouch holds read by game=0\n"
 

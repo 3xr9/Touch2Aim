@@ -10,9 +10,9 @@ We set up Touch2Aim 0.3.3 from the shared source and public information on Windo
 
 The player used touch as player 1, finished the game **without a single continue** and exited. This test did not cover Steam or other launchers.
 
-[rawtouch.py](../common/windows/rawtouch.py) reads the report ID and X/Y ranges from Windows for each touchscreen. It expects the contact count, ID, touch state and X/Y values in one report.
+[rawtouch.py](../src/common/windows/rawtouch.py) reads the report ID and X/Y ranges from Windows for each touchscreen. It expects the contact count, ID, touch state and X/Y values in one report.
 
-In a later test on Windows 11 at 1920×1080, the current code detected the touchscreen in all four launches. We tested HOD 0.3.7 on GOG and Steam and HOD2 0.1.6 on GOG. The guided HOD test on GOG recorded 24 taps and 24 shots. After the test, we checked that the original touch DLL was back in place and started the game again. This test did not cover extended desktop input, 720p or other touchscreen models.
+In a later test on Windows 11 at 1920×1080, the current code detected the touchscreen in all four launches. We tested HOD 0.3.7 on GOG and Steam and HOD2 0.1.6 on GOG. The guided HOD test on GOG recorded 24 taps and 24 shots. After the test, we checked that the original touch DLL was back in place and started the game again. In one GOG launch each, the HOD test guide did not appear and HOD2 did not respond to touch. Both worked on the next try without any settings changes. The cause is unknown. This test did not cover extended desktop input, 720p or other touchscreen models.
 
 ## 1. Find the game
 
@@ -36,9 +36,9 @@ Even a copy can share saves and Unity settings. Updates to the original game do 
 
 ## 3. Build Touch2Aim.dll
 
-See the Touch2Aim part of [common/linux/build.sh](../common/linux/build.sh) for the build settings. Resolve the paths on Windows.
+See the Touch2Aim part of [src/common/linux/build.sh](../src/common/linux/build.sh) for the build settings. Resolve the paths on Windows.
 
-For both stores, compile `games/HOD/Touch2Aim.cs` with mcs. Use `-target:library` and `-out:` to write `Touch2Aim.dll` to a private working folder. Add one `-r:` argument per file in this order. Keep each argument together even if its path contains spaces.
+For both stores, compile `src/games/HOD/Touch2Aim.cs` with mcs. Use `-target:library` and `-out:` to write `Touch2Aim.dll` to a private working folder. Add one `-r:` argument per file in this order. Keep each argument together even if its path contains spaces.
 
 | Order | Folder | Files |
 |---|---|---|
@@ -49,7 +49,7 @@ For both stores, compile `games/HOD/Touch2Aim.cs` with mcs. Use `-target:library
 
 For GOG, place the result at `BepInEx/plugins/Touch2Aim.dll` in the game copy. Back up any existing file first.
 
-Run the [Windows launcher](../games/HOD/windows/launch.py) with `--check` to check files without starting the game. After launch, check that the plugin loads and works.
+First set TOUCH2AIM_HOD_DIR as described in section 4. Run the [Windows launcher](../src/games/HOD/windows/launch.py) with `--check` to check files without starting the game. After launch, check that the plugin loads and works.
 
 ## 4. Make a launch entry the player can use again
 
@@ -61,7 +61,14 @@ Find these values on the PC and pass them to the launch process. Keep PC setting
 | `TOUCH2AIM_PYTHON` | Absolute path to Python 3's `python.exe`. Optional if the `python` command works. |
 | `TOUCH2AIM_LOCAL` | Set only when using a different private folder. |
 
-Start with `games/HOD/windows/Touch2Aim.bat`. Opening the game executable directly skips the input bridge. Look in `local/logs` and the copy's `BepInEx/LogOutput.log`. Check for plugin loading and `Input ready, player 1 only`. For HOD on GOG, set the same absolute `TOUCH2AIM_HOD_DIR` in the shell that runs both `--install` and `--finish`. Keep `TOUCH2AIM_LOCAL` the same for both commands. Continue with the [guided tests](../START-HERE.md#touch-tests).
+Start with `src/games/HOD/windows/Touch2Aim.bat`. Opening the game executable directly skips the input bridge. For HOD on GOG, set the same absolute `TOUCH2AIM_HOD_DIR` in the shell that runs both `--install` and `--finish`. Keep `TOUCH2AIM_LOCAL` the same for both commands. Continue with the [guided tests](../START-HERE.md#touch-tests).
+
+## Logs and removal
+
+Do not run the original and touch versions at the same time. Check these logs before the next launch:
+
+- Launcher and touch input: the latest `bridge-*.log` in `Touch2Aim-local/logs` or in the `logs` folder under `TOUCH2AIM_LOCAL` if set. For a source folder named public, the default bridge log folder is the sibling local/logs.
+- Plugin: `BepInEx/LogOutput.log` in the game copy. Look for the plugin version and `Input ready, player 1 only`.
 
 To return to normal play, close the game and use the original launcher or shortcut. Remove only files made for the test. Keep saves and backups.
 
@@ -90,29 +97,37 @@ On the next full run, record these results for each game:
 
 ## HOD2 on GOG for Windows x64
 
+### Display mode and Alt+Tab
+
+Use **FULL SCREEN WINDOW** (borderless) for HOD2 on Windows. In exclusive fullscreen, touch input may stop after Alt+Tab even when the mouse works again. Choose the mode in the game and restart. The game can override launch options when it loads saved settings.
+
+On this PC, both the original GOG game and Touch2Aim lost touch input after Alt+Tab in exclusive fullscreen. At 1920×1080 in borderless mode, both received touch input after switching back. With Touch2Aim 0.1.6, the player could change characters and select Exit. This test covered menus only. If touch also fails on the Windows desktop, check the device separately.
+
 Do not run the original and touch versions at the same time.
 
 ### Build
 
 1. After installing the original game, close it. Check and back up saves, Unity settings and launcher settings. Stop if there are existing mods. Find `THE HOUSE OF THE DEAD 2 Remake.exe` and the matching `THE HOUSE OF THE DEAD 2 Remake_Data/Managed/Assembly-CSharp.dll`.
 2. Set `TOUCH2AIM_LOCAL` to the full path of a private working folder outside the source tree. Copy the original game to an empty `%TOUCH2AIM_LOCAL%\runtime\HOD2\Touch` folder. Skip uninstallers and shortcuts. Install BepInEx 5.4.23.6 from section 2 only in this copy.
-3. On both systems, compile the [HOD2 source](../games/HOD2/Touch2Aim.cs) and [menu code](../games/HOD2/Menu.cs) in that order into one `Touch2Aim.dll`. Use Mono mcs with `-target:library`. The Windows test used 6.12.0.0. Add `-r:` references in this order:
+3. On both systems, compile the [HOD2 source](../src/games/HOD2/Touch2Aim.cs) and [menu code](../src/games/HOD2/Menu.cs) in that order into one `Touch2Aim.dll`. Use Mono mcs with `-target:library`. The Windows test used 6.12.0.0. Add `-r:` references in this order:
    - Mono 4.5/Facades: `netstandard.dll`
    - BepInEx/core: `BepInEx.dll`, `0Harmony.dll`
    - HOD2 Managed: `Assembly-CSharp.dll`, `UnityEngine.CoreModule.dll`, `UnityEngine.dll`, `Unity.InputSystem.dll`, `UnityEngine.UI.dll`
 4. Put the DLL in the copy's `BepInEx/plugins` folder. Do not use the first game's DLL or SkipWarmup.
+
+For reproducible builds, keep the source order above for new builds. The Windows 0.1.6 DLL on the test PC was built with Menu.cs first and Touch2Aim.cs second. Use that order only to reproduce its exact hash. Changing the order changes the binary hash.
 
 ### Start and restore
 
 Keep the same environment. Set `TOUCH2AIM_PYTHON` to the full path of the Python 3 executable. Run the following from the repository root in a batch file. If the check fails, stop and review the file versions and build steps.
 
 ```bat
-"%TOUCH2AIM_PYTHON%" -B games\HOD2\windows\launch.py --check
+"%TOUCH2AIM_PYTHON%" -B src\games\HOD2\windows\launch.py --check
 if errorlevel 1 exit /b 1
-call games\HOD2\windows\Touch2Aim.bat
+call src\games\HOD2\windows\Touch2Aim.bat
 ```
 
-Input uses `common/bridge.py` and `common/windows`. Leave out the Wine option `-stackTraceLogType None`. Before the next launch, save `logs/hod2-bridge-*.log` from the private folder and `BepInEx/LogOutput.log` from the copy.
+Input uses `src/common/bridge.py` and `src/common/windows`. Leave out the Wine option `-stackTraceLogType None`. Before the next launch, save `logs/hod2-bridge-*.log` from the private folder and `BepInEx/LogOutput.log` from the copy.
 
 To return to the original game, use EXIT and start the original entry in Heroic. You can remove the test shortcut and the separate copy. Windows may share saves and settings. Before restoring a backup, keep a copy of newer progress, close the game and launcher, and restore only the files you need.
 

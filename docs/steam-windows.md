@@ -11,13 +11,13 @@ On the test PC, Steam synced `MegaPixel Studio S_A_/The House of the Dead Remake
 
 ## Setup
 
-1. Set up Python 3. The examples use a repository named `Touch2Aim` and a private folder named `Touch2Aim-local` next to it. If the repository has another name, add `-local` to that name for the private folder. Find the game executable using the Steam library and manifest. Use `game(exe, installing=True)` in the [shared checks](../games/HOD/steam_check.py) to check the game, `Assembly-CSharp.dll` and existing mods.
-2. Unpack BepInEx 5.4.23.6 x64 into `Touch2Aim-local/runtime/HOD/Steam/Touch`. Use the same [Windows dependencies](gog-windows.md) and verify the files against `common/BEPINEX.sha256`. Check that the game folder has no `winhttp.dll`. Copy only the verified `winhttp.dll` next to the game executable.
+1. Set up Python 3. The examples use a repository named `Touch2Aim` and a private folder named `Touch2Aim-local` next to it. If the repository is named public, substitute local for Touch2Aim-local throughout and public for Touch2Aim in the script path. For names other than public and Touch2Aim, add `-local` to that name for the private folder. Find the game executable using the Steam library and manifest. Use `game(exe, installing=True)` in the [shared checks](../src/games/HOD/steam_check.py) to check the game, `Assembly-CSharp.dll` and existing mods.
+2. Unpack BepInEx 5.4.23.6 x64 into `Touch2Aim-local/runtime/HOD/Steam/Touch`. Use the same [Windows dependencies](gog-windows.md) and verify the files against `src/common/BEPINEX.sha256`. Check that the game folder has no `winhttp.dll`. Copy only the verified `winhttp.dll` next to the game executable.
 3. Follow the reference order and compiler settings in section 3 of the [GOG guide](gog-windows.md). Use the Steam game's `Managed` folder. Both stores use the same HOD plugin. Put `Touch2Aim.dll` in `BepInEx/plugins` under the private Steam touch folder. The Windows test did not use SkipWarmup.
-4. From the repository root, run `python -B games/HOD/windows/steam.py --check-files "<absolute path to game exe>"`. If it passes, set this game's Steam launch options to the line below. Replace both paths with real absolute paths.
+4. From the repository root, run `python -B src/games/HOD/windows/steam.py --check-files "<absolute path to game exe>"`. If it passes, set this game's Steam launch options to the line below. Replace both paths with real absolute paths.
 
 ```text
-"<Python folder>\pythonw.exe" -B "<work folder>\Touch2Aim\games\HOD\windows\steam.py" %command%
+"<Python folder>\pythonw.exe" -B "<work folder>\Touch2Aim\src\games\HOD\windows\steam.py" %command%
 ```
 
 When updating an older setup, point the script path at the current `steam.py` and keep the other arguments.

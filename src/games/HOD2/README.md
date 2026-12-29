@@ -1,6 +1,6 @@
 # THE HOUSE OF THE DEAD 2: Remake
 
-For Windows, use the [GOG setup for HOD2](../../docs/gog-windows.md#hod2-windows). The setup steps below cover the full GOG game on Linux with Heroic.
+For Windows, use the [GOG setup for HOD2](../../../docs/gog-windows.md#hod2-windows). The setup steps below cover the full GOG game on Linux with Heroic.
 
 For player 1, tap to aim and shoot, drag to move the aim, lift to reload and hold to skip a movie. Some menus also use keys such as Tab, Q and E.
 
@@ -22,7 +22,7 @@ The Ubuntu test build recorded 130 shots from 130 pistol taps. The Windows chang
 
 On Ubuntu at 1280×720, the player finished the game using continues and skipped the credits by touch with `Credits assist: off`.
 
-On Windows, holding a finger down failed to skip the credits, but the mouse worked. The plugin received hold signals. The cause is still unknown and the Windows fix has **not been tested in the game**. See the [change and test notes](../../docs/gog-windows.md#hod2-credits).
+On Windows, holding a finger down failed to skip the credits, but the mouse worked. The plugin received hold signals. The cause is still unknown and the Windows fix has **not been tested in the game**. See the [change and test notes](../../../docs/gog-windows.md#hod2-credits).
 
 On Linux, start without extra settings and check for `Credits assist: off`. Leave it alone if it works. Only if you see the same problem, try `TOUCH2AIM_HOD2_CREDITS=1` for the touch version. Remove it or set it to `0` to turn it off. Back up saves and keep a copy of `Player.log` before the next launch. For the first game, see the [HOD guide](../HOD/README.md) for the 0.3.4 test and later changes.
 
@@ -30,29 +30,29 @@ On Linux, start without extra settings and check for `Credits assist: off`. Leav
 
 ### 1. Check and back up the game
 
-Follow the [initial checks](../../START-HERE.md). Find the original executable, saves, settings and existing mods. Close the game. Back up saves and anything you will change. Both versions use the original game files. The first touch launch adds Doorstop's `winhttp.dll` next to the executable. Never overwrite an existing file.
+Follow the [initial checks](../../../START-HERE.md). Find the original executable, saves, settings and existing mods. Close the game. Back up saves and anything you will change. Both versions use the original game files. The first touch launch adds Doorstop's `winhttp.dll` next to the executable. Never overwrite an existing file.
 
 ### 2. Build the HOD2 plugin
 
-Use the [Linux dependencies](../../docs/gog-linux.md): Python 3, XWayland, libXi, libX11, Mono, Python `dbus` for GNOME and `BepInEx_win_x64_5.4.23.6.zip`. Set `BEPINEX_ZIP` to the full ZIP path. From the repository root run:
+Use the [Linux dependencies](../../../docs/gog-linux.md): Python 3, XWayland, libXi, libX11, Mono, Python `dbus` for GNOME and `BepInEx_win_x64_5.4.23.6.zip`. Set `BEPINEX_ZIP` to the full ZIP path. From the repository root run:
 
 ```bash
 python3 -B tools/setup-linux.py --hod2 --zip "$BEPINEX_ZIP"
-games/HOD2/linux/heroic-touch2aim.sh --check
+src/games/HOD2/linux/heroic-touch2aim.sh --check
 ```
 
 Do not use the HOD DLL or SkipWarmup. If the tool cannot find the game, set `HOD2_EXE` to the full executable path. Add `--exe "$HOD2_EXE"` to the build command and pass the same path after `--check`. Use `--check-files` before connecting the touchscreen. Launch and input use the [shared code](../../common).
 
 ### 3. Add a Heroic entry
 
-Add **THE HOUSE OF THE DEAD 2: Remake (Touch2Aim)** as a Windows game. Use absolute paths.
+Add **THE HOUSE OF THE DEAD 2: Remake (Touch2Aim)** as a Windows game. Use absolute paths. Replace Touch2Aim-local below with the configured private folder. A checkout named public defaults to the sibling local.
 
 | Field | Value |
 |---|---|
 | Executable | The original `THE HOUSE OF THE DEAD 2 Remake.exe` |
 | Working folder | The folder with the executable |
-| Wine prefix | `local/runtime/HOD2/Touch/Prefix` |
-| Wrapper | `games/HOD2/linux/heroic-touch2aim.sh` |
+| Wine prefix | `Touch2Aim-local/runtime/HOD2/Touch/Prefix` |
+| Wrapper | `src/games/HOD2/linux/heroic-touch2aim.sh` |
 | GNOME wrapper arguments | `--resolution 1920x1080` |
 | Tested with | GE-Proton11-19, XWayland, mirrored displays, 100% scale |
 
@@ -60,7 +60,7 @@ To keep your current progress, close the game and Wine before the first launch. 
 
 ### 4. Check the game
 
-Start the touch version from Heroic. Check menus, the start prompt, aim, shots, reload, hold and display settings after exit. Do not run both versions at once. Read `local/logs/hod2-touch.log` and `Player.log` under `LocalLow` in the touch prefix.
+Start the touch version from Heroic. Check menus, the start prompt, aim, shots, reload, hold and display settings after exit. Do not run both versions at once. Read `Touch2Aim-local/logs/hod2-touch.log` and `Player.log` under `LocalLow` in the touch prefix.
 
 To undo setup, remove only the added entry. Keep the shared game and saves. Move the added `winhttp.dll` aside only if it has not changed and no other mod uses it.
 

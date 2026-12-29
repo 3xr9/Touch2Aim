@@ -12,8 +12,8 @@ if not allow or len(allow)!=len(listed):
     raise SystemExit("Invalid allowlist")
 # Only these two reviewed comics may bypass the UTF-8 source policy.
 comics = {
-    "images/introduction_2x2.png": "e35f056b9779dbf142a3da674e31736caa3610fa00a9cb6ab0ad1790e682b1ab",
-    "images/install_2x2.png": "4159954030ca325090196931f7d424c2cc0ca96ea5e9a287f29994d160fbe17e",
+    "docs/images/introduction_2x2.png": "e35f056b9779dbf142a3da674e31736caa3610fa00a9cb6ab0ad1790e682b1ab",
+    "docs/images/install_2x2.png": "4159954030ca325090196931f7d424c2cc0ca96ea5e9a287f29994d160fbe17e",
 }
 data = {}
 def fail(msg):

@@ -1,11 +1,11 @@
 # THE HOUSE OF THE DEAD: Remake
 
-Touch2Aim supports GOG and Steam on Linux and Windows. **Read the [mod warning](../../README.md) before setting up Steam.**
+Touch2Aim supports GOG and Steam on Linux and Windows. **Read the [mod warning](../../../README.md) before setting up Steam.**
 
 | Store | Linux | Windows |
 |---|---|---|
-| GOG | [Heroic](../../docs/gog-linux.md) | [Windows setup](../../docs/gog-windows.md) |
-| Steam | [Linux setup](../../docs/steam-linux.md) | [Windows setup](../../docs/steam-windows.md) |
+| GOG | [Heroic](../../../docs/gog-linux.md) | [Windows setup](../../../docs/gog-windows.md) |
+| Steam | [Linux setup](../../../docs/steam-linux.md) | [Windows setup](../../../docs/steam-windows.md) |
 
 Back up saves and launch settings first. GOG on Linux uses a separate Wine prefix. Steam shares the normal prefix and saves. Windows may share saves even when game folders are separate.
 
@@ -18,9 +18,9 @@ Hold signals keep a still finger active. The helper is on by default for GOG and
 
 Starting with 0.3.7, the video after the credits also shows the skip bar when you touch the screen. Start a new hold after the video begins. In a separate Linux GOG test copy, we opened the video directly and used simulated touch to check the bar and the return to the menu. A real touch after a full playthrough and the Windows version of this change are still untested.
 
-Look for `Loading [Touch2Aim 0.3.7]` and `Credits assist: on` in the log. The video logs `Ending opened`, `Ending touch` and `Ending closed`. To turn off help on both screens, set `TOUCH2AIM_HOD_CREDITS=0` before launch. HOD2 uses a different setting. See [how to check the credits](../../docs/gog-windows.md#credits-test).
+Look for `Loading [Touch2Aim 0.3.7]` and `Credits assist: on` in the log. The video logs `Ending opened`, `Ending touch` and `Ending closed`. To turn off help on both screens, set `TOUCH2AIM_HOD_CREDITS=0` before launch. HOD2 uses a different setting. See [how to check the credits](../../../docs/gog-windows.md#credits-test).
 
-The player finished the game and skipped the credits by touch with 0.3.6 on [Linux GOG](../../docs/gog-linux.md) and 0.3.4 on [Windows Steam](../../docs/steam-windows.md). There was no full run of 0.3.4 on GOG or Linux.
+The player finished the game and skipped the credits by touch with 0.3.6 on [Linux GOG](../../../docs/gog-linux.md) and 0.3.4 on [Windows Steam](../../../docs/steam-windows.md). There was no full run of 0.3.4 on GOG or Linux.
 
 ## Touch shooting (0.3.5)
 

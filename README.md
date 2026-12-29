@@ -48,7 +48,7 @@ This is a personal project. I can't offer support.
     <td>20260203</td>
     <td align="center">Yes</td>
     <td align="center">Yes</td>
-    <td>Some controls may need a mouse or keyboard.</td>
+    <td>Some controls may need a mouse or keyboard. On Windows, we recommend <strong>FULL SCREEN WINDOW</strong> (borderless). Touch may stop working after Alt+Tab in exclusive fullscreen.</td>
   </tr>
   <tr>
     <td>Steam</td>
@@ -66,7 +66,7 @@ You may need to make changes after a game update or when you use a different ver
 
 ## Aim with your finger
 
-<a href="images/introduction_2x2.png"><img src="images/introduction_2x2.png" alt="A four-panel comic about aiming with your finger"></a>
+<a href="docs/images/introduction_2x2.png"><img src="docs/images/introduction_2x2.png" alt="A four-panel comic about aiming with your finger"></a>
 
 Having trouble aiming with a mouse? Just tap the zombie.
 
@@ -75,7 +75,7 @@ Having trouble aiming with a mouse? Just tap the zombie.
 
 ## Let your AI handle the setup
 
-<a href="images/install_2x2.png"><img src="images/install_2x2.png" alt="A four-panel comic about asking AI to set up Touch2Aim"></a>
+<a href="docs/images/install_2x2.png"><img src="docs/images/install_2x2.png" alt="A four-panel comic about asking AI to set up Touch2Aim"></a>
 
 1. Install a game you own. If you already play it on this PC, you're ready.
 2. Give an AI that can work on your PC the link to this repository or its ZIP file. Send it the request below in any language you like.
@@ -101,7 +101,7 @@ AI created most of the code, text and comics. I used mainly GPT-6.3 Astra for th
 
 ## License and rights
 
-The [MIT License](LICENSE) covers the source code and documentation. It does not cover the images in `images/`, the games, third-party software or trademarks.
+The [MIT License](LICENSE) covers the source code and documentation. It does not cover the images in `docs/images/`, the games, third-party software or trademarks.
 
 ### Characters and comics
 

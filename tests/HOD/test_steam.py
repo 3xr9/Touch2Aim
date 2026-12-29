@@ -6,7 +6,7 @@ import sys
 import tempfile
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "games/HOD/linux"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src/games/HOD/linux"))
 import steam
 import steam_check as checks
 
@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory(prefix="steam test ") as tmp:
 print("Steam launch and rejection tests OK")
 
 # Load the Windows file by path because both launchers are named steam.py.
-windows_launcher = Path(__file__).resolve().parents[2] / "games/HOD/windows/steam.py"
+windows_launcher = Path(__file__).resolve().parents[2] / "src/games/HOD/windows/steam.py"
 windows_command = runpy.run_path(str(windows_launcher))["command"]
 
 with patch.dict(os.environ, {"SteamAppId": "0"}), patch.object(checks, "game") as game, \

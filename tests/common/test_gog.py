@@ -9,7 +9,7 @@ from unittest.mock import patch
 from windows import gog
 
 repo = Path(__file__).resolve().parents[2]
-launcher = repo / "common/linux/gog.py"
+launcher = repo / "src/common/linux/gog.py"
 with tempfile.TemporaryDirectory() as tmp:
     env = dict(os.environ, TOUCH2AIM_LOCAL=tmp)
     for title in ("HOD", "HOD2"):

@@ -48,7 +48,7 @@ def build_guide(game, managed, core, folder, session, title, steps, font, trace)
     import json
     if not compiler:
         raise RuntimeError("Mono and mcs are required")
-    source = tests.parent / "games" / game
+    source = tests.parent / "src/games" / game
     plan = folder / "Plan.cs"
     fields = dict(Title=title, Steps=steps, Font=font, Id=session)
     plan.write_text("static class Plan {\n" + "".join(

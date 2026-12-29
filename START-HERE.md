@@ -14,7 +14,7 @@ Read the request and check the PC. Ask only what you still need to know. For exa
 > Where did you buy it, and how do you usually start it? Steam, GOG Galaxy, Heroic, no launcher and “I don't know” are all fine answers.  
 > Have you played the original game on this PC?
 
-The current games are [THE HOUSE OF THE DEAD: Remake](games/HOD/README.md) (HOD) and [THE HOUSE OF THE DEAD 2: Remake](games/HOD2/README.md) (HOD2). GOG is a store. The player may not use Galaxy. If they don't know, look for the game yourself. There is no need to ask them to type paths or list their PC specs.
+The current games are [THE HOUSE OF THE DEAD: Remake](src/games/HOD/README.md) (HOD) and [THE HOUSE OF THE DEAD 2: Remake](src/games/HOD2/README.md) (HOD2). GOG is a store. The player may not use Galaxy. If they don't know, look for the game yourself. There is no need to ask them to type paths or list their PC specs.
 
 ### Check the original game first
 
@@ -34,14 +34,16 @@ A general setup request does not count as consent. For Steam, explain how you wi
 ## 2. Inspect the PC
 
 - Check the OS, CPU, GPU, screen size in pixels, display scale, touch input and build tools without changing settings.
-- On Windows, [rawtouch.py](common/windows/rawtouch.py) reads the touchscreen's HID data. Tap with the game in front. Check `Touch screen reports` for the report ID and X/Y range of each contact. Test the center, all four corners, finger release and both orders of lifting two fingers. Multiple touchscreens at once and devices that split contacts across reports are outside the current scope.
+- On Windows, [rawtouch.py](src/common/windows/rawtouch.py) reads the touchscreen's HID data. Tap with the game in front. Check `Touch screen reports` for the report ID and X/Y range of each contact. Test the center, all four corners, finger release and both orders of lifting two fingers. Multiple touchscreens at once and devices that split contacts across reports are outside the current scope.
 - Check the store, game version and launcher separately. Follow the relevant library records, shortcut targets and OS install records. Find both the executable and the game data.
 - Treat paths in these notes as examples. If several copies match and the launch settings do not tell you which to use, explain the choices and ask the player. If needed, ask them to start the game once as usual.
 - Make the next launch work directly from the chosen entry. Keep PC-specific notes outside the repository. Consider new settings or automatic detection when the player asks for them.
 
 ## 3. Choose the setup and build it
 
-**HOD2 on GOG** uses its own DLL. Follow the [Windows steps](docs/gog-windows.md#hod2-windows) for a separate game copy or the [Linux steps](games/HOD2/README.md) for a separate Wine prefix.
+**HOD2 on GOG** uses its own DLL. Follow the [Windows steps](docs/gog-windows.md#hod2-windows) for a separate game copy or the [Linux steps](src/games/HOD2/README.md) for a separate Wine prefix.
+
+For HOD2 on Windows, recommend **FULL SCREEN WINDOW** (borderless). In **EXCLUSIVE FULL WINDOW** (exclusive fullscreen), touch may stop working when the player returns with Alt+Tab. Ask the player to change the display mode in the game, restart it and test a menu tap before and after Alt+Tab.
 
 **HOD on Steam** has separate [Windows](docs/steam-windows.md) and [Linux](docs/steam-linux.md) steps. Use the normal Steam Play button. Back up saves and launch options and leave instructions to undo the changes. Do not use a second GOG-style entry or a separate prefix.
 
@@ -53,11 +55,12 @@ A general setup request does not count as consent. For Steam, explain how you wi
 
 ### Files and build steps
 
-This file is at the repository root. Keep games, dependencies, personal settings and logs outside it. Put them next to the repository in a folder named after it with `-local` added, for example `Touch2Aim-local`. The guides call this folder `local`. Renaming the repository changes the default path, so keep its name after setup.
+Run repository commands from the folder containing this file. Keep games, dependencies, personal settings and logs outside the source tree. For a repository named `Touch2Aim`, the default private folder is its sibling Touch2Aim-local. Other names use the same -local suffix, except that public uses the sibling folder local. Replace Touch2Aim-local in all examples with your actual private folder. To override the default, set TOUCH2AIM_LOCAL to an absolute path outside the repository. Keep that setting for setup, tests and launch. Avoid renaming the repository after setup.
 
-- `games/<game>/` holds the C# code and launch files for each game.
-- [bridge.py](common/bridge.py) sends touch input from each OS to the plugin. [layout.py](common/layout.py) finds the working folders.
-- GOG uses `gog.py` on [Linux](common/linux/gog.py) and [Windows](common/windows/gog.py). HOD on Steam uses `steam.py` on [Linux](games/HOD/linux/steam.py) and [Windows](games/HOD/windows/steam.py).
+- `src/common/` holds the code shared by the games.
+- `src/games/<game>/` holds the C# code and launch files for each game.
+- [bridge.py](src/common/bridge.py) sends touch input from each OS to the plugin. [layout.py](src/common/layout.py) finds the working folders.
+- GOG uses `gog.py` on [Linux](src/common/linux/gog.py) and [Windows](src/common/windows/gog.py). HOD on Steam uses `steam.py` on [Linux](src/games/HOD/linux/steam.py) and [Windows](src/games/HOD/windows/steam.py).
 
 1. For HOD on GOG, read the [Windows](docs/gog-windows.md) or [Linux](docs/gog-linux.md) guide. For HOD2 or Steam, use the links above. Check for conflicts with existing mods. Explain the changes and how to undo them. Back up saves and settings you plan to change. Ask before replacing existing files.
 2. Set up Python 3. From the root, run `python -B tests/run.py` or use `python3` as needed. These offline tests cover input and launch steps. [test_gog.py](tests/common/test_gog.py) covers both GOG games.
@@ -80,7 +83,7 @@ The HOD test checks aim, shots, drag, reload and hold with a game model. The Lin
 ### Use tests as the specification
 
 - For important fixes, change one rule back in a temporary copy and check that the test fails. Never change the installed game for this check. For each bug, put the steps and expected result in code with a short comment explaining why. Add a guided test if it needs the real game. Note any bug you could not reproduce.
-- Put shared input tests and guides in `tests/common/`. Use `tests/HOD/` and `tests/HOD2/` for game tests. The runner finds `test_*.py` in these folders. Keep instructions, log checks and questions in `play.py` and `common/cases.py`. Update the release list and `.gitignore` for new files.
+- Put shared input tests and guides in `tests/common/`. Use `tests/HOD/` and `tests/HOD2/` for game tests. The runner finds `test_*.py` in these folders. Keep instructions, log checks and questions in `tests/play.py` and `tests/common/cases.py`. Update the release list and `.gitignore` for new files.
 - Run only the relevant guided tests. If you rewrote a large part of the input code, explain why and suggest all basic checks. Do not require a full game, a weapon unlock or an ending for each change.
 
 ### Run a guided test
@@ -95,9 +98,9 @@ python -B tests/play.py HOD2 --finish
 ```
 
 1. The first two commands list the cases and preview the guide. Repeat `--case` to combine related checks. `--all` covers basic checks only. The guide is always in English. GOG is the default. For HOD on Steam, use `HOD --store steam` for both setup and restore.
-2. Close the game. Check the normal touch DLL and the `Managed` folder for the same game and store. You need Mono and mcs. With `--managed` alone, the tool builds a test DLL under `local/play-tests/`. With `--install`, it backs up the normal touch DLL and swaps in the test DLL with the guide. It leaves the original game, other mods and saves alone.
+2. Close the game. Check the normal touch DLL and the `Managed` folder for the same game and store. You need Mono and mcs. With `--managed` alone, the tool builds a test DLL under `Touch2Aim-local/play-tests/`. With `--install`, it backs up the normal touch DLL and swaps in the test DLL with the guide. It leaves the original game, other mods and saves alone.
 3. **Between the third and fourth commands**, start the touch version once through its usual entry. The test tool does not launch the game or send input. The guide shows what to do and when to exit. Stop the test if the guide is missing.
-4. After EXIT, check that the game has stopped. **Always run `--finish` before the next launch**, even if you stopped early. It restores the original DLL and saves and checks only logs with this run's ID. If the end counts are missing from BepInEx `LogOutput.log`, it also looks for the matching `Player.log` in the Linux GOG prefix. If installation failed and the original DLL is still in place, run `--finish` with the same settings to clear the test. Expect `[CHECK]`. If the DLL changed during the test, do not overwrite it. Check the backup and compare the files.
+4. After EXIT, check that the game has stopped. **Always run `--finish` before the next launch**, even if you stopped early. It restores the original DLL and saves and checks only logs with this run's ID. If the end counts are missing from BepInEx `LogOutput.log`, it also looks for the matching `Player.log` under LocalLow on Windows or in the Linux GOG prefix. If installation failed and the original DLL is still in place, run `--finish` with the same settings to clear the test. Expect `[CHECK]`. If the DLL changed during the test, do not overwrite it. Check the backup and compare the files.
 5. `[PASS]` covers only the named log check. Investigate `[CHECK]` results. In HOD2 shooting tests, any logged `stale` count above zero needs review. It may include a move or hold. It does not prove a missed shot. Check errors, exit and display settings separately. Ask the player only the remaining `[USER]` questions, in their language. To review an old log, use `--case character --log "<path to log>"`. Do not count that as a new play test.
 
 ### What to check

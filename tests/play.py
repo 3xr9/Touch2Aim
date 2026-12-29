@@ -16,14 +16,14 @@ import sys
 import tempfile
 
 tests = Path(__file__).resolve().parent
-sys.path[:0] = [str(tests / "common"), str(tests.parent / "common")]
+sys.path[:0] = [str(tests / "common"), str(tests.parent / "src/common"), str(tests)]
 from layout import LOCAL
 from mono_build import build_guide
 
 
 def report(game, selected, text, session=None):
     module = importlib.import_module(game + ".play")
-    source = (tests.parent / "games" / game / "Touch2Aim.cs").read_text(encoding="utf-8")
+    source = (tests.parent / "src/games" / game / "Touch2Aim.cs").read_text(encoding="utf-8")
     version = re.search(r'BepInPlugin\(.*?"([\d.]+)"\)', source)[1]
     passed = True
 

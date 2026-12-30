@@ -14,8 +14,6 @@ This is a personal project. I can't offer support.
 
 ### Games and test results
 
-**Tap to aim and shoot. Lift your finger to reload.**
-
 <table>
   <tr>
     <th>Game</th>
@@ -23,6 +21,7 @@ This is a personal project. I can't offer support.
     <th>Game version tested</th>
     <th>Linux (Proton)</th>
     <th>Windows</th>
+    <th>Controls</th>
     <th>Notes</th>
   </tr>
   <!-- THE HOUSE OF THE DEAD: Remake -->
@@ -32,14 +31,14 @@ This is a personal project. I can't offer support.
     <td>1.1.3</td>
     <td align="center">Yes</td>
     <td align="center">Yes</td>
-    <td>Some controls may need a mouse or keyboard.</td>
+    <td rowspan="2">Tap — Shoot<br>Lift — Reload<br>Hold — Skip</td>
+    <td rowspan="2">Some controls may need a mouse or keyboard.</td>
   </tr>
   <tr>
     <td>Steam</td>
     <td>Build 24314285</td>
     <td align="center">Yes</td>
     <td align="center">Yes</td>
-    <td>Some controls may need a mouse or keyboard.</td>
   </tr>
   <!-- THE HOUSE OF THE DEAD 2: Remake -->
   <tr>
@@ -47,17 +46,21 @@ This is a personal project. I can't offer support.
     <td>GOG</td>
     <td>20260203</td>
     <td align="center">Yes</td>
-    <td align="center">Yes</td>
-    <td>Some controls may need a mouse or keyboard. On Windows, we recommend <strong>FULL SCREEN WINDOW</strong> (borderless). Touch may stop working after Alt+Tab in exclusive fullscreen.</td>
+    <td align="center">Yes<sup>1</sup></td>
+    <td>Tap — Shoot<br>Lift — Reload<br>Hold — Skip</td>
+    <td>Some controls may need a mouse or keyboard.</td>
   </tr>
   <tr>
     <td>Steam</td>
     <td>—</td>
     <td align="center">—</td>
     <td align="center">—</td>
+    <td>—</td>
     <td>Unsupported and untested</td>
   </tr>
 </table>
+
+<sup>1</sup> On Windows, we recommend **FULL SCREEN WINDOW** (borderless). Touch may stop working after Alt+Tab in exclusive fullscreen.
 
 - **Yes** means I played the main game by touch on my PC. I can't promise that every screen works by touch.
 - **—** means I haven't tested or added support for this version.
@@ -68,10 +71,10 @@ You may need to make changes after a game update or when you use a different ver
 
 <a href="docs/images/introduction_2x2.png"><img src="docs/images/introduction_2x2.png" alt="A four-panel comic about aiming with your finger"></a>
 
-Having trouble aiming with a mouse? Just tap the zombie.
+Having trouble aiming with a mouse? Just tap the enemy.
 
-- **Aim and shoot** by tapping your target.
-- **Reload** by lifting your finger.
+**Tap to aim and shoot.**<br>
+Other touch controls depend on the game.
 
 ## Let your AI handle the setup
 

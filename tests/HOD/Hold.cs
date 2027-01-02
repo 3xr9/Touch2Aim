@@ -143,6 +143,14 @@ public partial class Touch2Aim {
         Check(Tick(-1,true),"video mouse");
         CreditsInput.EndEnding(video);
         Check(!CreditsInput.Ending && !Tick(0) && !hint,"video closed");
+        // K1: Keep the released HOD DLL unchanged. A cancel clears held,
+        // but the down frame still sets the fire button. See START-HERE.md.
+        Frame(); Packet(0); Packet(3); Poll();
+        var canceledPlayer=new HD_Player();
+        AimStart(canceledPlayer); Aim(canceledPlayer);
+        bool canceledFire=false; Button(PlayerType.One,ref canceledFire);
+        Check(canceledFire, "K1 changed: review the known result and remove it if fixed");
+        Console.WriteLine("[KNOWN K1] HOD down and cancel in one frame still set fire.");
         Console.WriteLine("PASS ending hint, timer input, release, cancel, mouse and controller change");
         Console.WriteLine("PASS stationary 2.56s, up, short tap, lost signal, focus, cancel, mouse, close");
     }

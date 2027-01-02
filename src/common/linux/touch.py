@@ -64,12 +64,17 @@ def run_linux(proc,send,hold_due):
         if win<2:return False
         name=c.c_char_p()
         if not x.XFetchName(d,win,c.byref(name)):return False
-        if os.getenv("TOUCH2AIM_GAME") == "HOD2":
+        if os.getenv("TOUCH2AIM_GAME") == "OWR":
+            ok=(name.value or b"").lower() in (b"operation wolf returns first mission", b"operation wolf returns: first mission")
+        elif os.getenv("TOUCH2AIM_GAME") == "HOD2":
             ok=(name.value or b"").lower() in (b"the house of the dead 2 remake", b"the house of the dead 2: remake")
         else:
             ok=name.value==b'The House of the Dead Remake'
         x.XFree(name)
         return ok
+    owr = os.getenv("TOUCH2AIM_GAME") == "OWR"
+    contacts = set()
+    second = None
     active=0; finger=None; vals=[None,None]; last_hold=0; start=0; valid=False
     buf=(L*24)()
     ck=Cookie.from_buffer(buf)
@@ -79,8 +84,10 @@ def run_linux(proc,send,hold_due):
         if win!=active:
             new=win if isgame(win) else 0
             if active!=new:
-                if finger is not None:send(3)
+                if finger is not None or second is not None:send(3)
                 finger=None
+                contacts.clear()
+                second = None
                 listen(bool(new));active=new
                 print('Game focus',bool(active),flush=True)
         if not active:time.sleep(.15);continue
@@ -91,13 +98,31 @@ def run_linux(proc,send,hold_due):
             try:
                 r=Raw.from_address(ck.data)
                 if r.source not in sources or focused()!=active:continue
+                contact = (r.source, r.detail)
+                if owr:
+                    if ck.kind == 24:
+                        contacts.discard(contact)
+                        if contact == second:
+                            send(6)
+                            second = None
+                    elif ck.kind == 22:
+                        if contact in contacts:
+                            continue
+                        contacts.add(contact)
+                        if len(contacts) > 1:
+                            # Track this button by touch ID, never by its position.
+                            if (len(contacts) == 2 and finger is not None
+                                    and finger[0] == r.source and valid):
+                                second = contact
+                                send(5)
+                            continue
                 if ck.kind==22:
                     if finger is not None:continue
                     rect=geometry(active)
                     screen=geometry(root)
                     if not rect or not screen:continue
-                    finger=r.detail; vals=[None,None];start=time.monotonic();valid=False;last_hold=start
-                if finger!=r.detail:continue
+                    finger=contact; vals=[None,None];start=time.monotonic();valid=False;last_hold=start
+                if finger!=contact:continue
                 if ck.kind==24:
                     send(2);finger=None;continue
                 vals=axes(r,vals)
@@ -108,12 +133,13 @@ def run_linux(proc,send,hold_due):
                     point.append(((vals[j]-lo)/(hi-lo)*screen[j+2]-rect[j])/rect[j+2])
                 if all(0<=q<=1 for q in point):
                     send(ck.kind-22,*point);valid=True
-                else:send(3);finger=None
+                else:send(3);finger=None;second=None
             finally:x.XFreeEventData(d,c.byref(ck))
-        if finger is not None:
+        # Keep the bridge alive even if only the second finger remains.
+        if finger is not None or second is not None:
             now=time.monotonic()
-            if now-start>30 or focused()!=active:
-                send(3);finger=None
+            if (now-start>30 and not owr) or focused()!=active:
+                send(3);finger=None;second=None
             elif valid and hold_due(now,start,last_hold):
                 # Separate heartbeat. Never reissue down, move or release.
                 if last_hold==start and os.getenv("TOUCH2AIM_GAME")=="HOD2":

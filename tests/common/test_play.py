@@ -166,3 +166,76 @@ for extra in ([], ["--case", "aim"]):
     guide = output.getvalue()
     assert guide.isascii() and "Tap Start, then No." in guide and "EXIT" in guide
     assert ("Tap Start again." in guide) == bool(extra)
+
+# K3: Downs include menus. The fixed HOD2 DLL has no separate game-only
+# down count. A PASS here cannot prove that all six taps reached Fire.
+with redirect_stdout(StringIO()):
+    six = session("HOD2") + ("Weapon total fire=5 reload=5 downs=6\n"
+          "Shots from touch calls=5\nTouch ray refreshes=5 changed=5\nFire inputs=5 reload inputs=5\n")
+    assert play.report("HOD2", ["fire"], six), "K3 changed: review the down count rule"
+print("[KNOWN K3] HOD2 counts can pass with 6 downs and 5 shots. Check the play report.")
+
+with redirect_stdout(StringIO()), TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    work = root / "work"
+    plugin = root / "BepInEx/plugins/Touch2Aim.dll"
+    plugin.parent.mkdir(parents=True)
+    original = b"\x13local.touch2aim.owr\0"
+    plugin.write_bytes(original)
+    with patch.object(play, "build_guide", fake_build):
+        folder = play.prepare(root, work, "OWR", root, "title", "steps", ["retap"], True)
+    owr = session("OWR").splitlines()[0] + "\nOWR input ready. Native fire and reload.\n"
+    owr += ("Guide session " + folder.name + "\nGuide drawn 1280x720 Arial\n"
+            "OWR test grenade prepared\nOWR test grenade shoot\n"
+            "OWR taps=2 moves=12 updates=45 presses=2 withAim=2 holdFrames=25 gapsOver100ms=0\n"
+            "OWR secondTaps=1 grenadeRequests=1 releases=1 quickRetaps=1\n")
+    assert play.report("OWR", ["retap"], owr)
+    for bad in (owr + owr, owr.replace("releases=1","releases=0"),
+                owr.replace("withAim=2","withAim=1"), owr.replace("OWR test grenade prepared","")):
+        assert not play.report("OWR", ["retap"], bad)
+    assert not play.report("OWR", ["grenade"], owr)
+    shot = "OWR test grenade shoot\n"
+    prepared = "OWR test grenade prepared\n"
+    explosion = "ExplodesRoutine Grenade_projectile(Clone)\n"
+    assert not play.report("OWR", ["retap"], owr.replace(shot, ""))
+    assert not play.report("OWR", ["retap"], owr + shot)
+    legacy = owr.replace(shot, "OWR trace 1798806722100 projectile-shoot down=False\n")
+    assert play.report("OWR", ["retap"], legacy)
+    assert not play.report("OWR", ["retap"], legacy + shot)
+    assert not play.report("OWR", ["retap"], owr + explosion * 2)
+    rapid = (owr.split(prepared)[0] +
+             "OWR taps=40 moves=12 updates=45 presses=40 withAim=40 holdFrames=25 gapsOver100ms=0\n"
+             "OWR secondTaps=25 grenadeRequests=0 releases=0 quickRetaps=0\n")
+    assert play.report("OWR", ["fire"], rapid)
+    # A normal log cannot rule out a shot from a native right click.
+    def without_guide(log):
+        return "".join(line for line in log.splitlines(True) if not line.startswith("Guide "))
+
+    assert not play.report("OWR", ["fire"], without_guide(rapid))
+    assert not play.report("OWR", ["retap"], without_guide(owr))
+    assert play.report("OWR", ["menu"], without_guide(rapid) +
+                       "OWR intro waiting Menu\nOWR intro native\n")
+    for extra in (shot, prepared, explosion, prepared + shot):
+        assert not play.report("OWR", ["fire"], rapid + extra)
+    pair = (owr.split("OWR secondTaps=")[0] +
+            "OWR secondTaps=2 grenadeRequests=2 releases=2 quickRetaps=0\n" +
+            prepared + shot + explosion * 2)
+    assert play.report("OWR", ["grenade"], pair)
+    assert not play.report("OWR", ["grenade"], pair + shot)
+    for path in ("native", "assisted"):
+        intro = "OWR intro waiting MainMenuBehaviour_Menu\nOWR intro " + path + "\n"
+        assert play.report("OWR", ["menu"], rapid + intro)
+        assert not play.report("OWR", ["menu"], rapid + intro + "OWR intro assisted\n")
+    assert not play.report("OWR", ["menu"], rapid)
+    print("OWR native grenade detection and intro counts OK")
+    assert not play.report("OWR", ["fire"], owr.replace("=2 ", "=5 "))
+    low = root / "Prefix/drive_c/users" / "test" / "AppData/LocalLow"
+    source = low / "Virtuallyz Gaming/Operation Wolf Returns First Mission/Player.log"
+    source.parent.mkdir(parents=True)
+    source.write_text(owr)
+    with patch.object(play.sys, "platform", "linux"):
+        assert play.finish(root, work, "OWR")
+    assert plugin.read_bytes() == original and (folder / "test.log").exists()
+    with patch.object(play.sys, "platform", "win32"), patch.dict(play.os.environ, {"LOCALAPPDATA":str(low.parent/"Local")}):
+        assert play.session_log(root, folder.name, "OWR")[0] == source
+print("OWR session, grenade counts, Linux and Windows log paths and restore OK")

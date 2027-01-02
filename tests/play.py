@@ -1,6 +1,6 @@
 """Plan a short test, prepare a guide, or check one session after EXIT.
 
-Use a pistol and touch only for shooting tests. PASS covers the log only.
+Use touch only for shooting tests. Use a pistol for HOD and HOD2. PASS covers the log only.
 FAIL means a test rule was broken. CHECK means more evidence is needed.
 Even one rejected shot needs review. Only the team can approve a release.
 """
@@ -36,18 +36,19 @@ def report(game, selected, text, session=None):
 
     check("one launch", r"Loading \[Touch2Aim [\d.]+\]")
     check("version", re.escape("Loading [Touch2Aim " + version + "]"))
-    check("input", "Input ready, player 1 only")
+    check("input", "OWR input ready" if game == "OWR" else "Input ready, player 1 only")
     if session:
         check("session", "Guide session " + re.escape(session) + r"(?![\w-])")
     if session or "Guide session " in text:
         check("one guide", r"Guide session ")
         check("guide", r"Guide drawn \d+x\d+")
-    check("shutdown summary", r"Touch holds read by game=(\d+)",
-          lambda n: "hold" not in selected or n > 0)
-    if game == "HOD2":
-        check("HOD2 summary", r"Weapon total fire=")
-    else:
-        check("HOD summary", r"Aim totals taps=")
+    if game != "OWR":
+        check("shutdown summary", r"Touch holds read by game=(\d+)",
+              lambda n: "hold" not in selected or n > 0)
+        if game == "HOD2":
+            check("HOD2 summary", r"Weapon total fire=")
+        else:
+            check("HOD summary", r"Aim totals taps=")
     shooting = module.inspect_log(text, selected, check)
     result = "PASS" if passed else "CHECK"
     if shooting and shooting != "PASS":
@@ -105,17 +106,19 @@ def same_run(text, run):
     return re.findall(r"Guide session ([^\s]+)", text) == [run]
 
 
-def player_logs(runtime):
+def player_logs(runtime, game=None):
+    pattern = ("Virtuallyz Gaming/Operation Wolf Returns First Mission/Player.log"
+               if game == "OWR" else "MegaPixel*/*/Player.log")
     if sys.platform == "win32":
         local = os.environ.get("LOCALAPPDATA")
         low = Path(local).parent / "LocalLow" if local else Path.home() / "AppData/LocalLow"
-        yield from low.glob("MegaPixel*/*/Player.log")
+        yield from low.glob(pattern)
     else:
         users = runtime / "Prefix/drive_c/users"
-        yield from users.glob("*/AppData/LocalLow/MegaPixel*/*/Player.log")
+        yield from users.glob("*/AppData/LocalLow/" + pattern)
 
 
-def session_log(runtime, run):
+def session_log(runtime, run, game=None):
     # Unity may write the final counts after BepInEx closes its log.
     log = runtime / "BepInEx/LogOutput.log"
 
@@ -128,12 +131,14 @@ def session_log(runtime, run):
             return ""
 
     def finished(text):
+        if game == "OWR":
+            return same_run(text, run) and "OWR taps=" in text and "OWR secondTaps=" in text
         return (same_run(text, run) and "Touch holds read by game=" in text
                 and ("Aim totals taps=" in text or "Weapon total fire=" in text))
 
     text = read(log)
     if not finished(text):
-        for player in player_logs(runtime):
+        for player in player_logs(runtime, game):
             candidate = read(player)
             if finished(candidate):
                 return player, candidate
@@ -164,7 +169,7 @@ def finish(runtime, work, game):
     replace_dll(plugin, original)
     active.rename(folder / "session.json")
     print("Original restored. Test folder:", folder)
-    log, text = session_log(runtime, info["run"])
+    log, text = session_log(runtime, info["run"], game)
     if not same_run(text, info["run"]):
         print("[CHECK] No log for this test. No result recorded.")
         return False
@@ -175,7 +180,7 @@ def finish(runtime, work, game):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("game", choices=["HOD", "HOD2"], nargs="?")
+    parser.add_argument("game", choices=["HOD", "HOD2", "OWR"], nargs="?")
     parser.add_argument("--store", choices=["gog", "steam"], default="gog")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--list", action="store_true")
@@ -192,13 +197,13 @@ def main():
     if args.install and not args.managed:
         parser.error("--install needs --managed")
     if args.list and not (args.managed or args.log):
-        for game in [args.game] if args.game else ["HOD", "HOD2"]:
+        for game in [args.game] if args.game else ["HOD", "HOD2", "OWR"]:
             for key, pair in importlib.import_module(game + ".play").cases.items():
                 print(game, key, pair[0])
         return True
     game = args.game
-    if not game or (game == "HOD2" and args.store == "steam"):
-        parser.error("Choose HOD GOG/Steam or HOD2 GOG")
+    if not game or (game != "HOD" and args.store == "steam"):
+        parser.error("Choose HOD GOG/Steam, HOD2 GOG or OWR GOG")
     runtime = LOCAL / "runtime" / game / ("Steam/Touch" if args.store == "steam" else "Touch")
     if sys.platform == "win32" and game == "HOD" and args.store == "gog" and (args.managed or args.finish):
         directory = os.getenv("TOUCH2AIM_HOD_DIR")

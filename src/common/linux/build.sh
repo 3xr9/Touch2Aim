@@ -3,8 +3,8 @@ set -eu
 cd "$(dirname "$0")"
 if [[ ${1:-} == --steam ]]; then
     m=$(/usr/bin/python3 -B -c 'import sys; sys.path.insert(0,"../../games/HOD"); import steam_check; print(steam_check.game(sys.argv[1], installing=True))' "$2")
-elif [[ ${1:-} == --hod2 ]]; then
-    m="$(/usr/bin/python3 -B gog.py --hod2 --managed-dir "${@:2}")"
+elif [[ ${1:-} == --hod2 || ${1:-} == --owr ]]; then
+    m="$(/usr/bin/python3 -B gog.py "$1" --managed-dir "${@:2}")"
 else
     m="$(/usr/bin/python3 -B gog.py --managed-dir "$@")"
 fi
@@ -17,6 +17,9 @@ if [[ ${1:-} == --steam ]]; then
 elif [[ ${1:-} == --hod2 ]]; then
     core="$local_dir/runtime/HOD2/Touch/BepInEx/core"
     out="$local_dir/build/HOD2"
+elif [[ ${1:-} == --owr ]]; then
+    core="$local_dir/runtime/OWR/Touch/BepInEx/core"
+    out="$local_dir/build/OWR"
 fi
 if [[ -z ${MONO_ROOT:-} && -x "$local_dir/deps/mono/usr/bin/mono" ]]; then
     MONO_ROOT="$local_dir/deps/mono"
@@ -30,6 +33,14 @@ else
     lib=/usr/lib/mono/4.5
 fi
 mkdir -p "$out"
+if [[ ${1:-} == --owr ]]; then
+    "${compiler[@]}" -target:library -out:"$out/Touch2Aim.dll" \
+        -r:"$lib/Facades/netstandard.dll" -r:"$core/BepInEx.dll" -r:"$core/0Harmony.dll" \
+        -r:"$m/UnityEngine.CoreModule.dll" -r:"$m/UnityEngine.dll" \
+        -r:"$m/Virtuallyz.dll" -r:"$m/Virtuallyz.VRShooter.dll" -r:"$m/Virtuallyz.OperationWolf.dll" \
+        ../../games/OWR/*.cs
+    exit 0
+fi
 if [[ ${1:-} == --hod2 ]]; then
     "${compiler[@]}" -target:library -out:"$out/Touch2Aim.dll" \
         -r:"$lib/Facades/netstandard.dll" -r:"$core/BepInEx.dll" -r:"$core/0Harmony.dll" \

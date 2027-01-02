@@ -92,6 +92,15 @@ public partial class Touch2Aim {
         Frame(); Packet(0); Aim(p);
         Frame(); Time.realtimeSinceStartup+=2; p.Fire();
         Check(!held && p.shots==beforeMenu+2,"mouse after lost contact");
+        // K1 and K2 record the fixed release. Do not add shots to bypass
+        // weapon timing. A change in either result needs review.
+        int baseline=p.shots;
+        Frame(); Packet(0); Packet(3); Aim(p);
+        Check(p.shots==baseline+1,"K1 changed: review same-frame cancel");
+        Console.WriteLine("[KNOWN K1] HOD2 down and cancel in one frame still fire once.");
+        Frame(); Packet(0); Packet(2); Packet(0); Packet(2); Aim(p);
+        Check(p.shots==baseline+2,"K2 changed: review two taps in one frame");
+        Console.WriteLine("[KNOWN K2] HOD2 two taps in one frame give one shot.");
         Console.WriteLine("HOD2 input tests OK (100 alternating taps, native timing, ray, drag, hold, release, mouse)");
     }
 }

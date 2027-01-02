@@ -58,6 +58,23 @@ This is a personal project. I can't offer support.
     <td>—</td>
     <td>Unsupported and untested</td>
   </tr>
+  <tr>
+    <td rowspan="2">Operation Wolf Returns: First Mission</td>
+    <td>GOG</td>
+    <td>0.30</td>
+    <td align="center">Yes</td>
+    <td align="center">Yes</td>
+    <td>Tap — Shoot<br>Hold two fingers, then lift both — Throw a grenade</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Steam</td>
+    <td>—</td>
+    <td align="center">—</td>
+    <td align="center">—</td>
+    <td>—</td>
+    <td>Unsupported and untested</td>
+  </tr>
 </table>
 
 <sup>1</sup> On Windows, we recommend **FULL SCREEN WINDOW** (borderless). Touch may stop working after Alt+Tab in exclusive fullscreen.
@@ -124,4 +141,4 @@ Please do not:
 
 ### Games and trademarks
 
-THE HOUSE OF THE DEAD is a game series and trademark of SEGA. This project has no ties to SEGA, MegaPixel Studio, Forever Entertainment, Valve or GOG. All other names belong to their owners.
+THE HOUSE OF THE DEAD is a game series and trademark of SEGA. Operation Wolf is a game series from TAITO. This project has no ties to SEGA, MegaPixel Studio, Forever Entertainment, TAITO, Microids, Virtuallyz Gaming, Valve or GOG. All other names belong to their owners.

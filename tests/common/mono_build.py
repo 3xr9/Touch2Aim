@@ -57,7 +57,10 @@ def build_guide(game, managed, core, folder, session, title, steps, font, trace)
     files = [source / "Touch2Aim.cs", tests / "common/TestGuide.cs", plan]
     modules = ["Assembly-CSharp", "UnityEngine.CoreModule", "UnityEngine",
                "UnityEngine.IMGUIModule", "UnityEngine.TextRenderingModule", "UnityEngine.UI"]
-    if game == "HOD2":
+    if game == "OWR":
+        files.extend([source / "Aim.cs", tests / "OWR/GrenadeGuide.cs"])
+        modules.extend(["Virtuallyz", "Virtuallyz.VRShooter", "Virtuallyz.OperationWolf"])
+    elif game == "HOD2":
         files.append(source / "Menu.cs")
         modules.append("Unity.InputSystem")
     else:

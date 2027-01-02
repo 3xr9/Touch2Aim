@@ -13,10 +13,13 @@ sys.path.insert(0, str(BASE.parent))
 from checks import DEPENDENCIES, check_gog, require
 from layout import LOCAL, COMMON, GAMES
 HOD2 = sys.argv[1:2] == ["--hod2"]
-TITLE = "HOD2" if HOD2 else "HOD"
+OWR = sys.argv[1:2] == ["--owr"]
+TITLE = "OWR" if OWR else "HOD2" if HOD2 else "HOD"
 GAME = LOCAL / "runtime" / TITLE / "Touch"
 WRAPPER = GAMES/TITLE/"linux/heroic-touch2aim.sh"
 EXE_NAME = "THE HOUSE OF THE DEAD 2 Remake.exe" if HOD2 else "The House of the Dead Remake.exe"
+if OWR:
+    EXE_NAME = "OperationWolf.exe"
 PRELOADER = GAME / "BepInEx/core/BepInEx.Preloader.dll"
 PLUGIN = GAME / "BepInEx/plugins/Touch2Aim.dll"
 PATCH = GAME / "BepInEx/patchers/SkipWarmup.dll"
@@ -42,6 +45,9 @@ def verify_game(exe):
     if exe.name != EXE_NAME or exe.parent == GAME:
         raise RuntimeError(f"Expected the GOG game: {EXE_NAME}")
     check_gog(exe)
+    if OWR:
+        for name in ("Virtuallyz.dll", "Virtuallyz.VRShooter.dll", "Virtuallyz.OperationWolf.dll"):
+            require((exe.parent / ASSEMBLY).with_name(name))
 
 
 def doorstop(folder, install=False):
@@ -76,11 +82,11 @@ def inspect(exe, files_only=False):
     verify_game(exe)
     for f in (PRELOADER, PLUGIN, GAME/"BepInEx/core/BepInEx.dll"):
         require(f)
-    if HOD2:
+    if HOD2 or OWR:
         for folder in ("patchers", "plugins"):
             for file in (GAME/"BepInEx"/folder).rglob("*"):
                 if file.is_symlink() or (file.suffix.lower()==".dll" and file!=PLUGIN):
-                    raise RuntimeError(f"Unexpected HOD2 mod: {file}")
+                    raise RuntimeError(f"Unexpected {TITLE} mod: {file}")
     elif not PATCH.exists() and not (GAME/"SkipWarmup.dll.off").exists():
         raise RuntimeError("SkipWarmup.dll missing. See docs/gog-linux.md")
     if files_only:
@@ -110,8 +116,10 @@ def check_prefix():
 
 
 def main(args):
-    if HOD2:
+    if HOD2 or OWR:
         args=args[1:]
+    if OWR and args in (["--check-files"], ["--managed-dir"], ["--check"]):
+        args.append(str(GAME / "Game" / EXE_NAME))
     if args[:1] == ["--check-files"]:
         exe = Path(args[1]).resolve() if len(args)>1 else installed_exe()
         inspect(exe, files_only=True)
@@ -142,8 +150,10 @@ def main(args):
         raise RuntimeError(f"Select the {TITLE} executable in Heroic.")
     exe = Path(args[index]).resolve()
     args[index] = str(exe)
+    if OWR and exe != (GAME / "Game" / EXE_NAME).resolve():
+        raise RuntimeError("Use OperationWolf.exe in the separate OWR Game folder")
     check_prefix()
-    if HOD2:
+    if HOD2 or OWR:
         # Wine can print many messages for each touch.
         os.environ["WINEDEBUG"] = "-all"
         # Skip the long stack trace for each Wine touch error.
@@ -168,7 +178,8 @@ def main(args):
     doorstop(exe.parent, install=True)
     logs = LOCAL/"logs"
     logs.mkdir(parents=True,exist_ok=True)
-    with (logs/("hod2-touch.log" if HOD2 else "touch.log")).open("a") as log:
+    logfile = "touch.log" if TITLE == "HOD" else TITLE.lower() + "-touch.log"
+    with (logs/logfile).open("a") as log:
         os.dup2(log.fileno(),1)
         os.dup2(log.fileno(),2)
     os.execv(PYTHON,cmd)

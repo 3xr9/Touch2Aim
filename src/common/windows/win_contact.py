@@ -64,20 +64,64 @@ class Contact:
             self.send(4)
             self.pulse=now
 
+
+class OwrContact(Contact):
+    """Keep aim on the first finger. The DLL checks the 200 ms hold."""
+    def __init__(self, send, due):
+        super().__init__(send, due)
+        self.second = None
+        self.previous = set()
+
+    def cancel(self, reason="focus"):
+        if self.id is None and self.second is not None:
+            self.send(3)
+        super().cancel(reason)
+        self.second = None
+        self.previous.clear()
+
+    def update(self, points, rect, screen, now):
+        super().update(points, rect, screen, now)
+        # Both lifts may be in the same report. Send each one exactly once.
+        if self.id is None:
+            self.blocked = bool(points)
+        if self.second is not None:
+            if self.second not in points:
+                self.send(6)
+                self.second = None
+        elif self.id is not None and len(points) == 2:
+            other = next(k for k in points if k != self.id)
+            if other not in self.previous:
+                self.second = other
+                self.send(5)
+        # A new overlap during lockout can still generate a native right click.
+        if self.blocked and len(points)>=2 and len(self.previous)==1:
+            self.send(7)
+        self.previous = set(points)
+
+    def tick(self, now):
+        # OWR allows steady fire for more than 30 seconds.
+        if (self.id is not None or self.second is not None) and self.due(now, self.start, self.pulse):
+            self.send(4)
+            self.pulse = now
+
+
 def run_windows(proc,send_packet,due):
     from .rawtouch import Reader,foreground,geometry,u
     import time
-    counts=[0]*5
+    from pathlib import Path
+    owr = Path(proc.args[0]).name.casefold() == "operationwolf.exe"
+    labels = "down,move,up,cancel,hold" + (",second_down,second_up,overlap" if owr else "")
+    counts = [0] * (8 if owr else 5)
     print("Touch2Aim Windows bridge started",flush=True)
     def send(phase,x=0,y=0):
         send_packet(phase,x,y)
         counts[phase]+=1
         if phase in (2,3) or (phase==4 and counts[4]==1):
             if phase in (2,3):print("release reasons",gesture.stats,flush=True)
-            print("down,move,up,cancel,hold",counts,flush=True)
+            print(labels,counts,flush=True)
     reader=Reader()
     print("Raw Input ready",flush=True)
-    gesture=Contact(send,due)
+    gesture = OwrContact(send,due) if owr else Contact(send,due)
     last=None
     while proc.poll() is None:
         hwnd=foreground(proc.pid)

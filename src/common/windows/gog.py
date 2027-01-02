@@ -12,6 +12,10 @@ from layout import COMMON, LOCAL
 
 def verify(exe):
     check_gog(exe)
+    if exe.name == "OperationWolf.exe":
+        managed = exe.parent / "OperationWolf_Data/Managed"
+        for name in ("Virtuallyz.dll", "Virtuallyz.VRShooter.dll", "Virtuallyz.OperationWolf.dll"):
+            require(managed / name)
     require(exe.parent / "winhttp.dll", DEPENDENCIES["winhttp.dll"])
     require(exe.parent / "BepInEx/plugins/Touch2Aim.dll")
     if (exe.parent / "BepInEx/patchers/SkipWarmup.dll").exists():
@@ -30,13 +34,15 @@ def launch(exe, title, window):
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.CreateMutexW.restype = ctypes.c_void_p
     mutex = kernel.CreateMutexW(None, 0, "Local\\Touch2Aim" + title + "Win")
-    if not mutex or ctypes.get_last_error() == 183 or user.FindWindowW(None, window):
+    # Unity and the store may use different titles for the same OWR window.
+    windows = (window, window.replace(":", "")) if title == "OWR" else (window,)
+    if not mutex or ctypes.get_last_error() == 183 or any(user.FindWindowW(None, name) for name in windows):
         user.MessageBoxW(None, f"Please close {title} first.", "Touch2Aim", 0x40)
         sys.exit(1)
 
     logs = LOCAL / "logs"
     logs.mkdir(exist_ok=True, parents=True)
-    prefix = "hod2-" if title == "HOD2" else ""
+    prefix = {"HOD2": "hod2-", "OWR": "owr-"}.get(title, "")
     log = logs / time.strftime(prefix + "bridge-%Y%m%d-%H%M%S.log")
     sys.stdout = sys.stderr = log.open("w", encoding="utf8", buffering=1)
     try:

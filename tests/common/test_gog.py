@@ -1,4 +1,4 @@
-"""Check the two GOG setups without opening a game."""
+"""Check the GOG setups without opening a game."""
 from pathlib import Path
 import os
 import subprocess
@@ -12,8 +12,8 @@ repo = Path(__file__).resolve().parents[2]
 launcher = repo / "src/common/linux/gog.py"
 with tempfile.TemporaryDirectory() as tmp:
     env = dict(os.environ, TOUCH2AIM_LOCAL=tmp)
-    for title in ("HOD", "HOD2"):
-        flags = ["--hod2"] if title == "HOD2" else []
+    for title in ("HOD", "HOD2", "OWR"):
+        flags = ["--" + title.lower()] if title != "HOD" else []
         code = """
 import sys, runpy
 from pathlib import Path
@@ -37,7 +37,7 @@ for settings in ({}, {"WINEPREFIX": "original"}, {"STEAM_COMPAT_DATA_PATH": "ori
             continue
         raise AssertionError("Wrong prefix accepted")
 # Stop at inspection. No game, display or files are needed here.
-args = (["--hod2"] if title == "HOD2" else []) + [v["EXE_NAME"]]
+args = (["--" + title.lower()] if title != "HOD" else []) + [str(v["GAME"] / "Game" / v["EXE_NAME"])]
 with patch("shutil.which", return_value=None), patch.dict(os.environ, {"WINEPREFIX": "wrong"}, clear=True):
     with patch.dict(v["main"].__globals__, inspect=lambda exe: sys.exit("prefix check missing")):
         try:
@@ -58,6 +58,15 @@ with patch.object(Path, "home", return_value=Path(v["LOCAL"])/title):
         assembly = folder/v["ASSEMBLY"]
         assembly.parent.mkdir(parents=True)
         assembly.write_bytes(b"local version")
+        if title == "OWR":
+            for name in ("Virtuallyz.dll", "Virtuallyz.VRShooter.dll", "Virtuallyz.OperationWolf.dll"):
+                try:
+                    v["verify_game"](exe)
+                except RuntimeError as exc:
+                    assert name in str(exc)
+                else:
+                    raise AssertionError("Missing OWR dependency accepted")
+                assembly.with_name(name).write_bytes(b"local version")
         v["verify_game"](exe)
         if folder == folders[0]:
             assert v["installed_exe"]() == exe

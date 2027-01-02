@@ -6,6 +6,17 @@ Start with the [game table](README.md) and the test records in `docs/`. Help the
 
 A file check alone cannot show whether the game works. Build the plugin against the DLLs in the installed game's `Managed` folder. Check the startup logs for the plugin version, input startup and patch errors. If an update changed a class or method, adapt the code for that game and test again. Verify the external BepInEx and Doorstop files.
 
+### Before reading a log
+
+For HOD, HOD2 and OWR, first run `python3 -B tools/filter-log.py "<path to log>"`
+from the source root (use `python` on Windows). Read the output and check the
+counts on stderr. The tool keeps the first example of each of two known Wine
+touch errors and hides only exact repeats. Other messages stay in order.
+See [the filter](tools/filter-log.py) for the reason and the exact match.
+
+Keep the original file. Never redirect output back to the input path.
+Use the original for automated tests, event timing or a closer look at errors.
+
 ## 1. Find out what the player wants to play
 
 Read the request and check the PC. Ask only what you still need to know. For example:
@@ -14,7 +25,7 @@ Read the request and check the PC. Ask only what you still need to know. For exa
 > Where did you buy it, and how do you usually start it? Steam, GOG Galaxy, Heroic, no launcher and “I don't know” are all fine answers.  
 > Have you played the original game on this PC?
 
-The current games are [THE HOUSE OF THE DEAD: Remake](src/games/HOD/README.md) (HOD) and [THE HOUSE OF THE DEAD 2: Remake](src/games/HOD2/README.md) (HOD2). GOG is a store. The player may not use Galaxy. If they don't know, look for the game yourself. There is no need to ask them to type paths or list their PC specs.
+The first two games are [THE HOUSE OF THE DEAD: Remake](src/games/HOD/README.md) (HOD) and [THE HOUSE OF THE DEAD 2: Remake](src/games/HOD2/README.md) (HOD2). GOG is a store. The player may not use Galaxy. If they don't know, look for the game yourself. There is no need to ask them to type paths or list their PC specs.
 
 ### Check the original game first
 
@@ -41,6 +52,8 @@ A general setup request does not count as consent. For Steam, explain how you wi
 
 ## 3. Choose the setup and build it
 
+**Operation Wolf Returns: First Mission (OWR) on GOG** uses the screen game. See the [OWR guide](src/games/OWR/README.md). The player finished the game on Linux with Touch2Aim 0.2.3 and on Windows with 0.2.9.
+
 **HOD2 on GOG** uses its own DLL. Follow the [Windows steps](docs/gog-windows.md#hod2-windows) for a separate game copy or the [Linux steps](src/games/HOD2/README.md) for a separate Wine prefix.
 
 For HOD2 on Windows, recommend **FULL SCREEN WINDOW** (borderless). In **EXCLUSIVE FULL WINDOW** (exclusive fullscreen), touch may stop working when the player returns with Alt+Tab. Ask the player to change the display mode in the game, restart it and test a menu tap before and after Alt+Tab.
@@ -62,8 +75,8 @@ Run repository commands from the folder containing this file. Keep games, depend
 - [bridge.py](src/common/bridge.py) sends touch input from each OS to the plugin. [layout.py](src/common/layout.py) finds the working folders.
 - GOG uses `gog.py` on [Linux](src/common/linux/gog.py) and [Windows](src/common/windows/gog.py). HOD on Steam uses `steam.py` on [Linux](src/games/HOD/linux/steam.py) and [Windows](src/games/HOD/windows/steam.py).
 
-1. For HOD on GOG, read the [Windows](docs/gog-windows.md) or [Linux](docs/gog-linux.md) guide. For HOD2 or Steam, use the links above. Check for conflicts with existing mods. Explain the changes and how to undo them. Back up saves and settings you plan to change. Ask before replacing existing files.
-2. Set up Python 3. From the root, run `python -B tests/run.py` or use `python3` as needed. These offline tests cover input and launch steps. [test_gog.py](tests/common/test_gog.py) covers both GOG games.
+1. For HOD on GOG, read the [Windows](docs/gog-windows.md) or [Linux](docs/gog-linux.md) guide. For HOD2, OWR or Steam, use the links above. Check for conflicts with existing mods. Explain the changes and how to undo them. Back up saves and settings you plan to change. Ask before replacing existing files.
+2. Set up Python 3. From the root, run `python -B tests/run.py` or use `python3` as needed. These offline tests cover input and launch steps. [test_gog.py](tests/common/test_gog.py) checks the GOG setup. [OWR Windows tests](tests/OWR/test_windows.py) also check that only OWR sends second finger events.
 3. Build for this OS and make sure the player can launch the game on their own.
 
 <a id="touch-tests"></a>
@@ -83,8 +96,24 @@ The HOD test checks aim, shots, drag, reload and hold with a game model. The Lin
 ### Use tests as the specification
 
 - For important fixes, change one rule back in a temporary copy and check that the test fails. Never change the installed game for this check. For each bug, put the steps and expected result in code with a short comment explaining why. Add a guided test if it needs the real game. Note any bug you could not reproduce.
-- Put shared input tests and guides in `tests/common/`. Use `tests/HOD/` and `tests/HOD2/` for game tests. The runner finds `test_*.py` in these folders. Keep instructions, log checks and questions in `tests/play.py` and `tests/common/cases.py`. Update the release list and `.gitignore` for new files.
+- Put shared input tests and guides in `tests/common/`. Use `tests/HOD/`, `tests/HOD2/` and `tests/OWR/` for game tests. The runner finds `test_*.py` in these folders. Keep instructions, log checks and questions in `tests/play.py` and `tests/common/cases.py`. Update the release list and `.gitignore` for new files.
 - Run only the relevant guided tests. If you rewrote a large part of the input code, explain why and suggest all basic checks. Do not require a full game, a weapon unlock or an ending for each change.
+
+### Known results in the offline tests
+
+`[KNOWN]` means the test reproduced a specific open issue. Report it separately
+from a pass. Do not allow other failures or missed shots on this basis.
+If a result changes, review it before replacing the test with a new rule.
+
+| ID | What the test sees | Why it stays visible |
+| --- | --- | --- |
+| K1 | HOD and HOD2 can still fire if down and cancel arrive in one frame. | The player chose to keep both tested DLLs unchanged. This is a model result. |
+| K2 | HOD2 can turn two complete taps in one frame into one shot. | Forcing extra shots could change weapon timing. Review the game before changing this. |
+| K3 | HOD2 log checks can pass with six downs and five shots. | Downs include menus. The current DLL has no separate count of gameplay downs. Review any reported loss even if the log passes. |
+| K4 | A bridge error can leave exit code zero when the game exits normally. | The game can still run with the mouse. Check the bridge log for errors. Exit status alone cannot confirm touch input. |
+
+OWR follows the first two fingers by design. A replacement touch after aim
+locks is ignored for that throw. This is a required behavior, not a known failure.
 
 ### Run a guided test
 
@@ -95,11 +124,13 @@ python -B tests/play.py --list
 python -B tests/play.py HOD2 --case character
 python -B tests/play.py HOD2 --case character --managed "<absolute path to Managed>" --install
 python -B tests/play.py HOD2 --finish
+python -B tests/play.py OWR --case retap --managed "<absolute path to Managed>" --install
+python -B tests/play.py OWR --finish
 ```
 
-1. The first two commands list the cases and preview the guide. Repeat `--case` to combine related checks. `--all` covers basic checks only. The guide is always in English. GOG is the default. For HOD on Steam, use `HOD --store steam` for both setup and restore.
+1. Choose one game. For OWR use the last two commands with a play session between them. The first two commands list the cases and preview the guide. Repeat `--case` to combine related checks. `--all` covers basic checks only. The guide is always in English. GOG is the default. For HOD on Steam, use `HOD --store steam` for both setup and restore.
 2. Close the game. Check the normal touch DLL and the `Managed` folder for the same game and store. You need Mono and mcs. With `--managed` alone, the tool builds a test DLL under `Touch2Aim-local/play-tests/`. With `--install`, it backs up the normal touch DLL and swaps in the test DLL with the guide. It leaves the original game, other mods and saves alone.
-3. **Between the third and fourth commands**, start the touch version once through its usual entry. The test tool does not launch the game or send input. The guide shows what to do and when to exit. Stop the test if the guide is missing.
+3. **Between --install and --finish**, start the touch version once through its usual entry. The test tool does not launch the game or send input. The guide shows what to do and when to exit. Stop the test if the guide is missing.
 4. After EXIT, check that the game has stopped. **Always run `--finish` before the next launch**, even if you stopped early. It restores the original DLL and saves and checks only logs with this run's ID. If the end counts are missing from BepInEx `LogOutput.log`, it also looks for the matching `Player.log` under LocalLow on Windows or in the Linux GOG prefix. If installation failed and the original DLL is still in place, run `--finish` with the same settings to clear the test. Expect `[CHECK]`. If the DLL changed during the test, do not overwrite it. Check the backup and compare the files.
 5. `[PASS]` covers only the named log check. Investigate `[CHECK]` results. In HOD2 shooting tests, any logged `stale` count above zero needs review. It may include a move or hold. It does not prove a missed shot. Check errors, exit and display settings separately. Ask the player only the remaining `[USER]` questions, in their language. To review an old log, use `--case character --log "<path to log>"`. Do not count that as a new play test.
 
